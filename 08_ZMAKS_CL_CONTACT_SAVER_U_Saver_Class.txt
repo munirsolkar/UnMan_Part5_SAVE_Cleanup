@@ -1,0 +1,51 @@
+CLASS lsc_ZMAKS_I_CONTACT_U DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+
+    METHODS finalize REDEFINITION.
+
+    METHODS check_before_save REDEFINITION.
+
+    METHODS adjust_numbers REDEFINITION.
+
+    METHODS save REDEFINITION.
+
+    METHODS cleanup REDEFINITION.
+
+    METHODS cleanup_finalize REDEFINITION.
+
+ENDCLASS.
+
+CLASS lsc_ZMAKS_I_CONTACT_U IMPLEMENTATION.
+
+  METHOD finalize.
+  ENDMETHOD.
+
+  METHOD check_before_save.
+  ENDMETHOD.
+
+  METHOD adjust_numbers.
+
+    "Late Numbering Adjustment for Contact
+    zmaks_cl_aux_contact_u=>get_instance( )->adjust_numbers_contact(
+      RECEIVING
+        rt_contact_mapping = data(lt_contact_mpping) ).
+    mapped-unmgd_contact = VALUE #(
+        for lwa_contact_mapping in lt_contact_mpping
+        ( %tmp      = VALUE #( ContactId = lwa_contact_mapping-preliminary-contact_id )
+          ContactId = lwa_contact_mapping-final-contact_id
+        ) ).
+
+  ENDMETHOD.
+
+  METHOD save.
+    zmaks_cl_aux_contact_u=>get_instance( )->save_contact( ).
+  ENDMETHOD.
+
+  METHOD cleanup.
+    zmaks_cl_aux_contact_u=>get_instance( )->initialize_contact( ).
+  ENDMETHOD.
+
+  METHOD cleanup_finalize.
+  ENDMETHOD.
+
+ENDCLASS.
